@@ -131,6 +131,56 @@ validation:
     unit: última fecha de observación del periodo reservado
     source: consecuencia de la fecha de corte del desempeño y la ventana de 12 meses
 
+pd_model:
+  train_last_snapshot:
+    value: "2012-12-01"
+    unit: último corte de diciembre del entrenamiento (bins, WoE, M1)
+    source: docs/protocolo.md, sección 3 (decisión propia)
+  early_stopping_last_snapshot:
+    value: "2015-12-01"
+    unit: último corte usado para la parada temprana de M1 y el reajuste final de M0
+    source: docs/protocolo.md, sección 3 (decisión propia)
+  validation_first_snapshot:
+    value: "2016-12-01"
+    unit: primer corte de la validación fuera de tiempo
+    source: docs/protocolo.md, sección 3
+  validation_last_snapshot:
+    value: "2020-12-01"
+    unit: último corte de la validación (ventana hasta 2021-12)
+    source: docs/protocolo.md, sección 3
+  bootstrap_samples:
+    value: 200
+    unit: remuestreos para los intervalos al 95 %
+    source: decisión propia; suficiente para intervalos estables con más de un millón de observaciones
+  min_gini_gain:
+    value: 0.02
+    unit: mejora mínima de Gini para preferir M1
+    source: docs/protocolo.md, sección 6 (decisión propia)
+  seed:
+    value: 20261222
+    unit: semilla de números aleatorios
+    source: decisión propia
+  m1_max_depth:
+    value: 4
+    unit: profundidad máxima de los árboles de M1
+    source: decisión propia, fijada antes de entrenar (protocolo, sección 4)
+  m1_learning_rate:
+    value: 0.05
+    unit: tasa de aprendizaje de M1
+    source: decisión propia, fijada antes de entrenar
+  m1_max_rounds:
+    value: 1000
+    unit: máximo de árboles; el número final sale de la parada temprana
+    source: decisión propia
+  m1_min_child_weight:
+    value: 50
+    unit: peso mínimo por hoja (regulariza hojas con pocos incumplimientos)
+    source: decisión propia, fijada antes de entrenar
+  m1_subsample:
+    value: 0.8
+    unit: fracción de filas por árbol
+    source: decisión propia, fijada antes de entrenar
+
 publication:
   min_cell_loans:
     value: 100
