@@ -34,8 +34,13 @@ test:
 data/processed/pd12_dataset.parquet:
 	$(PY) -c "from perdida_esperada import features as f; f.build_model_dataset()"
 
-train: data/processed/pd12_dataset.parquet
+data/processed/loan_events.parquet:
+	$(PY) -c "from perdida_esperada import survival as s; s.build_loan_events()"
+
+train: data/processed/pd12_dataset.parquet data/processed/loan_events.parquet
 	$(PY) -m perdida_esperada.pd_model
+	$(PY) -m perdida_esperada.survival
+	$(PY) -m perdida_esperada.lgd
 
 validate:
 	@echo "Pendiente: fase 5 (validación)." && exit 1
