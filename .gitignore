@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.env
+.DS_Store
+
+# Freddie Mac data may not be redistributed (Terms and Conditions, rev. 2025-11-03).
+# Only code and aggregated results go into the repository.
+data/raw/freddie/*
+!data/raw/freddie/.gitkeep
+data/raw/macro/*
+!data/raw/macro/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep

@@ -1,0 +1,116 @@
+# Supuestos del proyecto. Cada uno lleva value, unit y source.
+# "decisión propia" o "ilustrativo" marca lo que no viene de una norma ni de los datos.
+# Se cargan con perdida_esperada.config.load_assumptions().
+
+data:
+  release:
+    value: 48
+    unit: número de versión del Single-Family Loan-Level Dataset
+    source: >-
+      Freddie Mac, Release Notes, Release 48 (28-10-2026): originaciones hasta 30-06-2026 y
+      desempeño hasta 30-06-2026. Se fija para que los resultados sean reproducibles
+  dataset:
+    value: sample
+    unit: tipo de archivo (sample_YYYY.zip)
+    source: >-
+      Freddie Mac, General User Guide, Release 48: muestra aleatoria simple de 50.000 créditos por
+      año de originación completo y una cantidad proporcional en años parciales. Se usa porque la
+      base completa (unos 49,5 millones de créditos) no cabe en el equipo de desarrollo
+  sample_loans_per_vintage:
+    value: 50000
+    unit: créditos por año de originación completo
+    source: Freddie Mac, General User Guide, Release 48, sección "Single-Family Loan-Level Dataset Sample"
+  first_vintage:
+    value: 1999
+    unit: año de originación
+    source: primer año disponible en el dataset (General User Guide, Release 48)
+  last_vintage:
+    value: 2026
+    unit: año de originación (parcial, hasta junio)
+    source: Release Notes, Release 48
+  performance_cutoff:
+    value: "2026-06-30"
+    unit: último mes de desempeño
+    source: Release Notes, Release 48
+  original_term_months:
+    value: 360
+    unit: plazo original en meses (filtro de población)
+    source: >-
+      decisión propia: solo créditos a 30 años, para una población homogénea. Desde la versión 11 el
+      dataset trae todos los plazos de tasa fija con amortización completa (Release Notes)
+
+definitions:
+  default_days_past_due:
+    value: 90
+    unit: días de mora (estado de mora >= 03)
+    source: >-
+      NIIF 9, párrafo B5.5.37: presunción refutable de que el incumplimiento no ocurre después de 90
+      días de mora. Es también el umbral de Basilea. Se cuenta además como incumplimiento la
+      adquisición REO (estado RA) y los códigos de saldo cero de evento de crédito
+  default_zero_balance_codes:
+    value: ["02", "03", "09", "15"]
+    unit: códigos de saldo cero de Freddie Mac
+    source: >-
+      02 venta a tercero, 03 venta corta o castigo, 09 venta de REO, 15 venta de cartera. Son los
+      códigos para los que Freddie Mac calcula Actual Loss (General User Guide, Release 48)
+  prepayment_zero_balance_codes:
+    value: ["01"]
+    unit: códigos de saldo cero
+    source: 01 = prepago o vencimiento (General User Guide, Release 48). Riesgo competitivo
+  censoring_zero_balance_codes:
+    value: ["16", "96"]
+    unit: códigos de saldo cero
+    source: >-
+      decisión propia: 16 titularización de créditos que volvieron a pagar y 96 defecto antes de un
+      evento de crédito salen de la muestra sin evento observado; se tratan como censura
+  disaster_delinquency:
+    value: flag_separately
+    unit: tratamiento de la mora con marca de desastre o plan de alivio (COVID)
+    source: >-
+      decisión propia: en el modelo principal esa mora no dispara incumplimiento; se reporta una
+      sensibilidad que sí la cuenta. Ver docs/decisions.md
+  pd_horizon_months:
+    value: 12
+    unit: meses de la ventana de desempeño de la PD a 12 meses
+    source: NIIF 9, párrafo 5.5.5 (pérdida esperada de 12 meses en etapa 1)
+  sicr_days_past_due:
+    value: 30
+    unit: días de mora que llevan a etapa 2
+    source: >-
+      NIIF 9, párrafo 5.5.11: presunción refutable de aumento significativo del riesgo a los 30 días
+      de mora. El criterio relativo de PD se define en la fase 5
+
+lgd:
+  mortgage_insurance:
+    value: net
+    unit: tratamiento de las recuperaciones de seguro hipotecario (MI)
+    source: >-
+      decisión propia: LGD neta de MI, como la vería el banco tenedor del crédito asegurado
+
+portfolio:
+  reporting_date:
+    value: "2025-06-30"
+    unit: fecha de corte de la cartera para la pérdida esperada
+    source: >-
+      decisión propia: último corte con 12 meses completos de desempeño posterior dentro del dataset
+      (hasta 30-06-2026), lo que permite contrastar la PD de 12 meses
+
+validation:
+  holdout_first_snapshot:
+    value: "2022-01-31"
+    unit: primera fecha de observación del periodo reservado
+    source: >-
+      decisión propia: el periodo reservado son los cortes de 2022-01 a 2025-06. Ninguna ventana de
+      desempeño del entrenamiento puede terminar después del 31-12-2021
+  holdout_last_snapshot:
+    value: "2025-06-30"
+    unit: última fecha de observación del periodo reservado
+    source: consecuencia de la fecha de corte del desempeño y la ventana de 12 meses
+
+publication:
+  min_cell_loans:
+    value: 100
+    unit: créditos mínimos por celda en tablas y tablero publicados
+    source: >-
+      decisión propia, para cumplir los Terms and Conditions del dataset (rev. 03-11-2025): los
+      resultados públicos no pueden permitir reconstruir parte de los datos

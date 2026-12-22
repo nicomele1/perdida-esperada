@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perdida-esperada"
+version = "0.1.0"
+description = "IFRS 9 expected credit loss (PD x LGD x EAD) on Freddie Mac single-family loan-level data"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    # duckdb 2.x wheels require AVX; 1.x runs on older CPUs (see docs/decisions.md)
+    "duckdb>=1.1,<2",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "nbformat>=5.9"]
+notebook = ["nbclient>=0.10", "ipykernel>=6.29", "nbformat>=5.9"]
+data = ["requests>=2.31"]
+# Model dependencies are added in phase 3, after the import test on the target machine.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "NPY", "PD", "RUF"]
+ignore = ["N803", "N806", "PD010"]
+allowed-confusables = ["−", "–"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
