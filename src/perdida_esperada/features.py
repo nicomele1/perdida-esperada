@@ -70,8 +70,81 @@ def build_december_snapshots(path: Path = SNAPSHOTS_PATH) -> pd.DataFrame:
     return out
 
 
+def read_parquet(path: Path) -> pd.DataFrame:
+    """Read a Parquet file with DuckDB (pandas would need pyarrow, which is not installed)."""
+    con = duckdb.connect()
+    try:
+        return con.execute(f"SELECT * FROM read_parquet('{path.as_posix()}')").df()
+    finally:
+        con.close()
+
+
 def _write(df: pd.DataFrame, path: Path) -> None:
     con = duckdb.connect()
     con.register("df", df)
     con.execute(f"COPY df TO '{path.as_posix()}' (FORMAT parquet, COMPRESSION zstd)")
     con.close()
+
+
+MODEL_DATASET_PATH = ROOT / "data" / "processed" / "pd12_dataset.parquet"
+
+MODEL_DATASET_SQL = """
+WITH s AS (SELECT * FROM read_parquet('{snapshots}') WHERE snapshot = CAST($snapshot AS DATE)),
+o AS (
+    SELECT loan_id, credit_score, ltv, dti, orig_rate, loan_purpose, property_type, state,
+           orig_upb, first_payment_date
+    FROM origination
+),
+h AS (SELECT state, ref_quarter_end, hpi_state_nsa, available_date FROM hpi_state_quarterly),
+j AS (
+    SELECT s.snapshot, s.loan_id, s.vintage, s.current_upb, s.months_delinquent, s.age_months,
+           s.default_12m, s.prepay_12m, o.* EXCLUDE (loan_id)
+    FROM s JOIN o USING (loan_id)
+),
+cut AS (  -- latest state index already published at the cut-off
+    SELECT j.loan_id, j.snapshot, h.hpi_state_nsa AS hpi_cut
+    FROM j ASOF LEFT JOIN h ON j.state = h.state AND j.snapshot >= h.available_date
+),
+orig AS (  -- index of the last quarter that ended before the first payment
+    SELECT j.loan_id, j.snapshot, h.hpi_state_nsa AS hpi_orig, h.available_date AS orig_avail
+    FROM j ASOF LEFT JOIN h
+      ON j.state = h.state AND j.first_payment_date - INTERVAL 1 MONTH >= h.ref_quarter_end
+)
+SELECT j.* EXCLUDE (first_payment_date, orig_upb),
+       100 * j.current_upb / (j.orig_upb / (j.ltv / 100.0)) AS ltv_amortized,
+       CASE WHEN c.hpi_cut IS NOT NULL AND g.hpi_orig IS NOT NULL
+                 AND g.orig_avail <= j.snapshot AND j.ltv > 0
+            THEN 100 * j.current_upb / (j.orig_upb / (j.ltv / 100.0) * c.hpi_cut / g.hpi_orig)
+            WHEN j.ltv > 0 THEN 100 * j.current_upb / (j.orig_upb / (j.ltv / 100.0))
+       END AS mtm_ltv
+FROM j
+JOIN cut c USING (loan_id, snapshot)
+JOIN orig g USING (loan_id, snapshot)
+"""
+
+
+def build_model_dataset(path: Path = MODEL_DATASET_PATH) -> pd.DataFrame:
+    """December snapshots with model features (protocol, section 2), written to Parquet.
+
+    The updated LTV divides the balance at the cut-off by the origination value moved with the
+    state house price index. Only index values published by the cut-off date are used; when the
+    origination quarter is not yet published, the value is not updated (amortized LTV).
+    """
+    con = db.connect(read_only=True)
+    try:
+        sql = MODEL_DATASET_SQL.format(snapshots=SNAPSHOTS_PATH.as_posix())
+        dates = con.execute(
+            f"SELECT DISTINCT snapshot FROM read_parquet('{SNAPSHOTS_PATH.as_posix()}') ORDER BY 1"
+        ).fetchall()
+        # One cut-off at a time keeps memory low and avoids spilling to a nearly full disk.
+        frames = [con.execute(sql, {"snapshot": d[0].isoformat()}).df() for d in dates]
+    finally:
+        con.close()
+    df = pd.concat(frames, ignore_index=True)
+    # Single precision is enough for balances, ratios and rates, and halves the file.
+    floats = ["current_upb", "ltv_amortized", "mtm_ltv", "orig_rate"]
+    df[floats] = df[floats].astype("float32")
+    small_ints = ["vintage", "months_delinquent", "age_months", "credit_score", "ltv", "dti"]
+    df[small_ints] = df[small_ints].astype("Int16")
+    _write(df, path)
+    return df

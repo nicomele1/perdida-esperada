@@ -19,12 +19,14 @@ dependencies = [
     "matplotlib>=3.8",
     # lets DuckDB read a member of a zip file as a stream, without unpacking it to disk
     "fsspec>=2024.2",
+    "scikit-learn>=1.4",
+    # xgboost-cpu: the CPU-only wheel, which runs on this machine without AVX
+    "xgboost-cpu>=2.1",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "nbformat>=5.9"]
 notebook = ["nbclient>=0.10", "ipykernel>=6.29", "nbformat>=5.9"]
-# Model dependencies are added in phase 3, after the import test on the target machine.
 
 [tool.setuptools.packages.find]
 where = ["src"]

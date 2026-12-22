@@ -31,8 +31,11 @@ format:
 test:
 	$(PY) -m pytest
 
-train:
-	@echo "Pendiente: fase 3 (PD a 12 meses)." && exit 1
+data/processed/pd12_dataset.parquet:
+	$(PY) -c "from perdida_esperada import features as f; f.build_model_dataset()"
+
+train: data/processed/pd12_dataset.parquet
+	$(PY) -m perdida_esperada.pd_model
 
 validate:
 	@echo "Pendiente: fase 5 (validación)." && exit 1
