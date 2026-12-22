@@ -389,8 +389,8 @@ def write_report(tab_dir: Path = TAB_DIR, out: Path = ROOT / "reports" / "pd12.m
             "menor o igual al de M0. La regla se aplica tal como se escribió antes de entrenar. "
         )
         + (
-            "El intervalo de la diferencia de Brier incluye el cero: la diferencia en Brier entre los dos "
-            "modelos no se distingue del ruido, y la regla no fijó una tolerancia."
+            "El intervalo de la diferencia de Brier incluye el cero: esa diferencia "
+            "no se distingue del ruido, y la regla no fijó una tolerancia."
             if decision["brier_ci_has_zero"]
             else ""
         )
