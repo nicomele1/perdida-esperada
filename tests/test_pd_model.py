@@ -104,3 +104,13 @@ def test_decision_rule() -> None:
     assert decide(_metrics(0.03, 0.01, 1e-6), 0.02)["chosen"] == "M0"  # Brier worse
     assert decide(_metrics(0.01, 0.005, -1e-6), 0.02)["chosen"] == "M0"  # gain too small
     assert decide(_metrics(0.03, -0.001, -1e-6), 0.02)["chosen"] == "M0"  # CI includes zero
+
+
+def test_woe_lookup_does_not_depend_on_dtype() -> None:
+    from perdida_esperada.pd_model import WoeModel, woe_matrix
+
+    model = WoeModel(woe={"credit_score": {"[740.0, 780.0)": -1.0, "[660.0, 700.0)": 0.5}})
+    ints = pd.DataFrame({"credit_score": pd.array([752, 672], dtype="Int16")})
+    floats = pd.DataFrame({"credit_score": [752.0, 672.0]})
+    for df in (ints, floats):
+        assert woe_matrix(df, model)["credit_score"].tolist() == [-1.0, 0.5]
