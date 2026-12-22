@@ -58,3 +58,24 @@ permiso. Ninguna ventana de desempeño del entrenamiento puede pasar del 31-12-2
 El equipo no tiene AVX. `xgboost-cpu` 3.2.0 (sin CUDA, unos 6 MB) importó y entrenó en el equipo el
 22-12-2026; también LightGBM 4.7.0. Se usará `xgboost-cpu` para M1. DuckDB queda en `>=1.1,<2`
 porque las ruedas 2.x exigen AVX.
+
+## 2026-12-22 — Ingesta en tandas y borrado de zips
+El disco de desarrollo tiene menos de 1 GB libre. Los zips se guardan en Google Drive y se copian a
+Linux en tandas. `make data DELETE_ZIPS=1` borra cada zip solo después de escribir su Parquet y su
+SHA-256. Para reproducir hay que tener los 28 zips; el manifiesto permite comprobar que son los mismos.
+
+## 2026-12-22 — Saldo con interés guardado solo cuando no se deriva
+`interest_bearing_upb` ocupaba la mitad del Parquet y es el saldo total menos el saldo sin interés en
+casi todas las filas (se comprobó en todas las de 1999 a 2006). El redondeo a miles de los primeros meses
+rompe la identidad en unas pocas filas. Esas filas guardan el texto publicado y las demás se
+reconstruyen en la vista. No hay pérdida de información.
+
+## 2026-12-22 — Edad del crédito calculada con fechas
+Desde octubre de 2025 el campo `loan_age` da un mes menos que la fórmula de la guía (periodo − primer
+pago + 1). En la construcción de variables se usa la edad calculada con las fechas.
+
+## 2026-12-22 — Cifra publicada de referencia: morosidad grave de Freddie Mac
+Las estadísticas del dataset estándar solo están en Clarity, que pide registro, y las públicas son del
+dataset no estándar, que es otra población. Se usa la tasa de morosidad grave de la cartera unifamiliar
+del Monthly Volume Summary (diciembre, de 2012 a 2024). Es un control del orden de magnitud y de la forma
+en el tiempo, no una igualdad. Leer los PDF necesita `pdftotext` (poppler-utils).
