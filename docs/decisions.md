@@ -156,3 +156,11 @@ del tiempo con un aumento del riesgo.
 pandas escribe "[740, 780)" para columnas enteras y "[740.0, 780.0)" para flotantes. Un dataset
 armado en memoria no encontraba la WoE de FICO y la dejaba en 0. Ahora las etiquetas se normalizan al
 buscar la WoE. Los resultados de la fase 3 no cambian (se verificó la PD media de 2018).
+
+## 2026-12-22 — Prueba final sobre el periodo reservado
+Corrió una vez, con permiso, después del commit 68c17a0, que fija PD, satélite, supervivencia, LGD,
+EAD y pérdida esperada. Un primer intento se cayó en el cálculo del PSI (pandas 3 deja los faltantes
+como NaN al convertir a texto) antes de escribir o imprimir resultados. Se corrigió solo ese cálculo
+(el PSI de la fase 3 no cambia) y se corrió de nuevo. El archivo data/processed/holdout_used.json
+impide otra corrida. Los resultados están en reports/tables/holdout_*.csv y en docs/validacion.md, tal
+como salieron.
