@@ -90,3 +90,18 @@ cortes del modelo en el protocolo.
 Unas pocas ventas cortas tienen un saldo removido de centavos, y la razón pérdida/saldo de esos casos
 no tiene sentido. La severidad se resume como suma de pérdidas sobre suma de saldos liquidados, que es
 la medida estándar y no se distorsiona con saldos diminutos.
+
+## 2026-12-22 — Tasa como diferencial sobre la mediana del año (SATO)
+La tasa original no es comparable entre épocas: en el entrenamiento las tasas son mucho más altas que en
+la validación, así que un bin de "tasa alta" no significa lo mismo. Se usa el diferencial sobre la
+mediana de la tasa de los créditos a 30 años del mismo año de originación (en la industria, spread at
+origination). Se conoce al originar el crédito y conserva lo que la tasa dice del riesgo del deudor.
+
+## 2026-12-22 — LTV actualizado con el HPI estatal publicado
+El LTV del corte divide el saldo por el valor de origen ajustado con el HPI trimestral del estado (FHFA).
+Solo se usan índices publicados en la fecha del corte. Si el índice del trimestre de originación aún no
+estaba publicado, se usa el LTV amortizado (saldo sobre valor de origen).
+
+## 2026-12-22 — Parquet se lee con DuckDB
+pandas necesita pyarrow para leer Parquet y no cabe en el disco. Toda lectura de Parquet pasa por
+DuckDB (`features.read_parquet`).

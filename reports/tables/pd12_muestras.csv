@@ -1,0 +1,5 @@
+set,n,defaults
+train,1535275,36570
+early_stopping,496626,6567
+validation,1039664,7337
+m1_trees,809,0
