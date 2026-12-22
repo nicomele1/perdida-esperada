@@ -110,6 +110,20 @@ lgd:
     unit: tratamiento de las recuperaciones de seguro hipotecario (MI)
     source: >-
       decisión propia: LGD neta de MI, como la vería el banco tenedor del crédito asegurado
+  discount_rate:
+    value: orig_rate
+    unit: >-
+      tasa de interés original del crédito (anual, %), mensualizada; se descuenta la recuperación
+      neta desde el mes de liquidación hasta el mes del incumplimiento
+    source: >-
+      NIIF 9, B5.5.44: las pérdidas se descuentan a la tasa de interés efectiva. Supuesto propio:
+      sin comisiones observadas, la tasa del crédito se usa como tasa efectiva
+  recovery_timing:
+    value: zero_balance_date
+    unit: mes en que llegan todas las recuperaciones y gastos
+    source: >-
+      supuesto propio y simplificador: los gastos se reparten durante la resolución, pero el
+      dataset solo da totales al cierre
 
 portfolio:
   reporting_date:

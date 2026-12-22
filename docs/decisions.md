@@ -105,3 +105,29 @@ estaba publicado, se usa el LTV amortizado (saldo sobre valor de origen).
 ## 2026-12-22 — Parquet se lee con DuckDB
 pandas necesita pyarrow para leer Parquet y no cabe en el disco. Toda lectura de Parquet pasa por
 DuckDB (`features.read_parquet`).
+
+## 2026-12-22 — Supervivencia: prepago como riesgo competitivo
+La curva de por vida es un logit multinomial de tiempo discreto (sin evento, incumplimiento, prepago)
+con tramos de edad y bandas de FICO y LTV de originación. Se ajusta sobre los conteos por celda, que
+dan la misma verosimilitud que la tabla crédito-mes y caben en memoria. Se usa la incidencia
+acumulada y no 1 − Kaplan-Meier: un crédito prepagado ya no puede incumplir, y tratarlo como censura
+sobreestima la PD de por vida. Kaplan-Meier se muestra como comparación. Solo entran datos hasta
+diciembre de 2015; la validación es la cohorte activa en ese corte, seguida hasta 2020. El modelo no
+tiene variables macro ni variables que cambian en el tiempo (LTV actualizado, mora): eso queda para
+el modelo satélite de la fase 5. Las edades mayores a las observadas usan el último tramo (181+).
+
+## 2026-12-22 — LGD: curas, descuento y resolución
+LGD = 1 − recuperación neta descontada / saldo al incumplimiento. La recuperación neta sale de la
+identidad del dataset (saldo removido + intereses no pagados − pérdida real), que ya incluye el seguro
+hipotecario, los gastos y las otras recuperaciones; en esta muestra las recuperaciones vienen con
+signo negativo y la pérdida con signo positivo (verificado con créditos individuales). Se descuenta a
+la tasa del crédito desde la liquidación hasta el incumplimiento. Los curados (prepago total, o
+activo y al día en el corte) tienen LGD 0; no se cuenta el costo de una modificación. Los que siguen
+en resolución en el corte quedan fuera y se reporta cuántos son. El modelo es la LGD ponderada por
+saldo por banda de LTV actualizado al incumplimiento; se compara con una constante, y si no la mejora
+se usa la constante.
+
+## 2026-12-22 — EAD sin CCF
+Las hipotecas están totalmente desembolsadas: no hay línea sin usar y no hay CCF. La EAD esperada es
+el saldo del calendario de amortización. Se mide contra el saldo real al incumplimiento; como a los 90
+días faltan tres cuotas, la referencia es el calendario tres meses antes.
