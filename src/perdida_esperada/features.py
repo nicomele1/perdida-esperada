@@ -73,6 +73,7 @@ def build_december_snapshots(path: Path = SNAPSHOTS_PATH) -> pd.DataFrame:
 def read_parquet(path: Path) -> pd.DataFrame:
     """Read a Parquet file with DuckDB (pandas would need pyarrow, which is not installed)."""
     con = duckdb.connect()
+    con.execute("SET enable_progress_bar = false")
     try:
         return con.execute(f"SELECT * FROM read_parquet('{path.as_posix()}')").df()
     finally:
@@ -123,7 +124,9 @@ JOIN orig g USING (loan_id, snapshot)
 """
 
 
-def build_model_dataset(path: Path = MODEL_DATASET_PATH) -> pd.DataFrame:
+def build_model_dataset(
+    path: Path = MODEL_DATASET_PATH, snapshots_path: Path = SNAPSHOTS_PATH
+) -> pd.DataFrame:
     """December snapshots with model features (protocol, section 2), written to Parquet.
 
     The updated LTV divides the balance at the cut-off by the origination value moved with the
@@ -132,9 +135,9 @@ def build_model_dataset(path: Path = MODEL_DATASET_PATH) -> pd.DataFrame:
     """
     con = db.connect(read_only=True)
     try:
-        sql = MODEL_DATASET_SQL.format(snapshots=SNAPSHOTS_PATH.as_posix())
+        sql = MODEL_DATASET_SQL.format(snapshots=snapshots_path.as_posix())
         dates = con.execute(
-            f"SELECT DISTINCT snapshot FROM read_parquet('{SNAPSHOTS_PATH.as_posix()}') ORDER BY 1"
+            f"SELECT DISTINCT snapshot FROM read_parquet('{snapshots_path.as_posix()}') ORDER BY 1"
         ).fetchall()
         # One cut-off at a time keeps memory low and avoids spilling to a nearly full disk.
         frames = [con.execute(sql, {"snapshot": d[0].isoformat()}).df() for d in dates]
@@ -148,3 +151,30 @@ def build_model_dataset(path: Path = MODEL_DATASET_PATH) -> pd.DataFrame:
     df[small_ints] = df[small_ints].astype("Int16")
     _write(df, path)
     return df
+
+
+HOLDOUT_SNAPSHOTS_PATH = ROOT / "data" / "processed" / "snapshots_holdout.parquet"
+HOLDOUT_DATASET_PATH = ROOT / "data" / "processed" / "holdout_dataset.parquet"
+
+
+def holdout_dates(tree: dict) -> list[date]:
+    """Reserved cut-offs (protocol, section 3): each December in the reserved period and the
+    reporting date, whose 12-month window ends inside the data."""
+    first = date.fromisoformat(value(tree, "validation.holdout_first_snapshot"))
+    last = date.fromisoformat(value(tree, "validation.holdout_last_snapshot"))
+    out = [date(y, 12, 1) for y in range(first.year, last.year) if date(y, 12, 1) >= first]
+    return [*out, date(last.year, last.month, 1)]
+
+
+def build_holdout_dataset() -> pd.DataFrame:
+    """Features and labels of the reserved cut-offs. Building them is not evaluating them: the
+    labels are read only by the single final test (perdida_esperada.backtest)."""
+    tree = load_assumptions()
+    horizon = value(tree, "definitions.pd_horizon_months")
+    con = db.connect(read_only=True)
+    try:
+        frames = [snapshot_outcomes(con, d, horizon, tree) for d in holdout_dates(tree)]
+    finally:
+        con.close()
+    _write(pd.concat(frames, ignore_index=True), HOLDOUT_SNAPSHOTS_PATH)
+    return build_model_dataset(HOLDOUT_DATASET_PATH, HOLDOUT_SNAPSHOTS_PATH)

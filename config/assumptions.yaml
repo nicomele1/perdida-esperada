@@ -202,3 +202,82 @@ publication:
     source: >-
       decisión propia, para cumplir los Terms and Conditions del dataset (rev. 03-11-2025): los
       resultados públicos no pueden permitir reconstruir parte de los datos
+
+satellite:
+  fit_last_snapshot:
+    value: "2015-12-01"
+    unit: último corte de diciembre usado para ajustar el modelo satélite
+    source: >-
+      docs/protocolo.md: los modelos se ajustan con cortes hasta 2015; 2016-2020 es validación
+  variables:
+    value: [unemployment_change_pp, hpi_growth]
+    unit: >-
+      cambio de la tasa de desempleo (puntos porcentuales) y crecimiento del HPI de EE. UU. (FHFA
+      purchase-only, SA, fracción) en los 12 meses de la ventana de la PD
+    source: >-
+      decisión propia: las dos variables macro estándar para hipotecas; el modelo es condicional al
+      escenario, así que en el ajuste se usan los valores realizados de la ventana
+  reversion_year:
+    value: 4
+    unit: año desde el que la PD vuelve al nivel de largo plazo (promedio del ciclo de ajuste)
+    source: >-
+      decisión propia, ilustrativa: tres años de escenario explícito y luego reversión, como es
+      habitual en NIIF 9; no se dispone de pronósticos macro más largos
+
+scenarios:
+  base:
+    weight:
+      value: 0.6
+      unit: probabilidad del escenario
+      source: ilustrativo, propio
+    unemployment_change_pp:
+      value: [0.2, 0.0, 0.0]
+      unit: cambio del desempleo en puntos, por año (años 1 a 3)
+      source: ilustrativo, propio
+    hpi_growth:
+      value: [0.03, 0.03, 0.03]
+      unit: crecimiento anual del HPI como fracción (años 1 a 3)
+      source: ilustrativo, propio
+  adverse:
+    weight:
+      value: 0.3
+      unit: probabilidad del escenario
+      source: ilustrativo, propio
+    unemployment_change_pp:
+      value: [1.5, 0.5, -0.5]
+      unit: cambio del desempleo en puntos, por año (años 1 a 3)
+      source: ilustrativo, propio
+    hpi_growth:
+      value: [-0.05, 0.0, 0.03]
+      unit: crecimiento anual del HPI como fracción (años 1 a 3)
+      source: ilustrativo, propio
+  severe:
+    weight:
+      value: 0.1
+      unit: probabilidad del escenario
+      source: ilustrativo, propio
+    unemployment_change_pp:
+      value: [4.0, 1.0, -1.0]
+      unit: cambio del desempleo en puntos, por año (años 1 a 3)
+      source: ilustrativo, propio; del orden de magnitud de 2008-2010 (desempleo +5 puntos, precios -15 % a -20 %), sin calibrar a un escenario oficial
+    hpi_growth:
+      value: [-0.15, -0.05, 0.02]
+      unit: crecimiento anual del HPI como fracción (años 1 a 3)
+      source: ilustrativo, propio; del orden de magnitud de 2008-2010 (desempleo +5 puntos, precios -15 % a -20 %), sin calibrar a un escenario oficial
+
+staging:
+  sicr_pd_ratio:
+    value: 2.0
+    unit: PD a 12 meses actual sobre PD a 12 meses al originar, a partir de la cual hay SICR
+    source: >-
+      decisión propia, ilustrativa. NIIF 9 B5.5.13 permite usar la PD a 12 meses como aproximación
+      del cambio en la PD de por vida
+  sicr_pd_abs_increase:
+    value: 0.005
+    unit: aumento absoluto mínimo de la PD a 12 meses (fracción) para que el criterio relativo cuente
+    source: >-
+      decisión propia, ilustrativa: evita marcar créditos con PD muy baja que solo se duplican
+  forbearance_is_sicr:
+    value: true
+    unit: un crédito con un plan de asistencia (borrower_assistance no vacío) pasa a etapa 2
+    source: decisión propia; práctica habitual de supervisión (indicador cualitativo de SICR)

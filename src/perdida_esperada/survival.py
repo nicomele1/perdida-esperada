@@ -239,21 +239,26 @@ def _population_cif(model: dict, ex: pd.DataFrame, months: int, competing: bool)
     return total / weights.sum()
 
 
-def oot_check(model: dict, events: pd.DataFrame, cohort: pd.DataFrame, years: int) -> pd.DataFrame:
+def oot_check(
+    model: dict, events: pd.DataFrame, cohort: pd.DataFrame, years: int,
+    after_col: str = "default_after_cut1",
+) -> pd.DataFrame:  # fmt: skip
     """Observed and predicted cumulative default of a cohort of active loans, by year.
 
-    The cohort's cut-off must be the ``cut1`` of the event table (first default after it).
+    ``after_col`` holds the first default after the cohort's cut-off: ``default_after_cut1`` when
+    the cut-off is the event table's ``cut1``, or ``default_period`` for a cohort of loans that had
+    never defaulted before its cut-off.
 
     ``cohort`` holds loan_id, snapshot, age_months, credit_score and ltv at the cut-off.
     """
     snap = pd.Timestamp(cohort["snapshot"].iloc[0])
     c = cohort[["loan_id", "age_months", "credit_score", "ltv"]].merge(
-        events[["loan_id", "default_after_cut1"]], on="loan_id", how="left"
+        events[["loan_id", after_col]], on="loan_id", how="left"
     )
     c["fico_band"] = band(c["credit_score"], FICO_EDGES)
     c["ltv_band"] = band(c["ltv"], LTV_EDGES)
     months = 12 * years
-    after = _months(pd.to_datetime(c["default_after_cut1"]), pd.Series(snap, index=c.index))
+    after = _months(pd.to_datetime(c[after_col]), pd.Series(snap, index=c.index))
     observed = [float(((after >= 1) & (after <= 12 * y)).mean()) for y in range(1, years + 1)]
     pred = {True: np.zeros(months), False: np.zeros(months)}
     for (age, fico, ltv), n in c.groupby(["age_months", "fico_band", "ltv_band"]).size().items():

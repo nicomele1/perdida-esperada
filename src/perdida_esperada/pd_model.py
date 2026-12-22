@@ -7,6 +7,7 @@ figures to reports/figures and the fitted models to data/processed/models.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -88,11 +89,20 @@ def woe_table(bins: pd.Series, y: pd.Series, smoothing: float = 0.5) -> pd.DataF
     return g.reset_index()
 
 
+def canonical_bin(label: str) -> str:
+    """Same text for the same interval, whatever the column dtype: pandas writes "[740, 780)" for
+    integer columns and "[740.0, 780.0)" for float columns."""
+    m = re.fullmatch(r"\[([^,]+), ([^)]+)\)", label)
+    return f"[{float(m[1])}, {float(m[2])})" if m else label
+
+
 def woe_matrix(df: pd.DataFrame, model: WoeModel) -> pd.DataFrame:
     """WoE value of each row; bins unseen in training get WoE 0 (average risk)."""
     cols = {}
     for var, table in model.woe.items():
-        cols[var] = bin_labels(df, var).map(table).fillna(0.0).astype(float)
+        lookup = {canonical_bin(k): v for k, v in table.items()}
+        labels = bin_labels(df, var).map(canonical_bin)
+        cols[var] = labels.map(lookup).fillna(0.0).astype(float)
     return pd.DataFrame(cols, index=df.index)
 
 

@@ -42,8 +42,16 @@ train: data/processed/pd12_dataset.parquet data/processed/loan_events.parquet
 	$(PY) -m perdida_esperada.survival
 	$(PY) -m perdida_esperada.lgd
 
-validate:
-	@echo "Pendiente: fase 5 (validación)." && exit 1
+data/processed/holdout_dataset.parquet:
+	$(PY) -c "from perdida_esperada import features as f; f.build_holdout_dataset()"
+
+# The reserved test runs only once (perdida_esperada.backtest refuses a second run).
+validate: data/processed/holdout_dataset.parquet
+	$(PY) -m perdida_esperada.scenarios
+	$(PY) -m perdida_esperada.ecl
+	$(PY) -m perdida_esperada.backtest pre2008
+	@test -f data/processed/holdout_used.json || $(PY) -m perdida_esperada.backtest holdout
+	$(PY) -m perdida_esperada.report_validation
 
 report:
 	@echo "Pendiente: fase 6 (presentación)." && exit 1

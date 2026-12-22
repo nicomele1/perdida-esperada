@@ -131,3 +131,28 @@ se usa la constante.
 Las hipotecas están totalmente desembolsadas: no hay línea sin usar y no hay CCF. La EAD esperada es
 el saldo del calendario de amortización. Se mide contra el saldo real al incumplimiento; como a los 90
 días faltan tres cuotas, la referencia es el calendario tres meses antes.
+
+## 2026-12-22 — Modelo satélite condicional al escenario
+La PD del momento es logit(PD) = logit(PD de M0) + α + β·(cambio del desempleo, crecimiento del HPI
+de EE. UU.) en la ventana de 12 meses. Se ajusta con los cortes 1999–2015 y los valores realizados de
+cada ventana: el modelo responde "si la macro hace esto, la PD es esta". En uso, la macro la pone
+cada escenario, nunca la realizada. Los escenarios y sus pesos son ilustrativos y propios. Tres años
+de escenario explícito; desde el cuarto, el desplazamiento promedio del periodo de ajuste.
+
+## 2026-12-22 — Estructura de la PD de por vida
+La forma mes a mes sale del modelo de supervivencia. El nivel del primer año es la PD de M0 del
+crédito, que ve la mora y el LTV actuales. Desde el segundo año se usa la PD condicional de la celda
+del crédito en el modelo de supervivencia: un crédito con mora ya incumplió o se curó. Si el nivel
+propio se repitiera todos los años, la PD acumulada de un crédito con mora pasaría de 1 (lo vimos: la
+cobertura de etapa 2 salía mayor que la de etapa 3). La PD acumulada se limita a 1.
+
+## 2026-12-22 — SICR contra la PD esperada al originar para la misma edad
+La PD de referencia usa la edad actual, mora cero y el LTV del calendario contractual. Con edad cero
+casi cualquier crédito "duplicaba" su PD solo por envejecer (el primer año casi no hay
+incumplimientos), y la etapa 2 salía con 17 % de la cartera. NIIF 9 B5.5.11 pide no confundir el paso
+del tiempo con un aumento del riesgo.
+
+## 2026-12-22 — Etiquetas de bins independientes del tipo de dato
+pandas escribe "[740, 780)" para columnas enteras y "[740.0, 780.0)" para flotantes. Un dataset
+armado en memoria no encontraba la WoE de FICO y la dejaba en 0. Ahora las etiquetas se normalizan al
+buscar la WoE. Los resultados de la fase 3 no cambian (se verificó la PD media de 2018).
