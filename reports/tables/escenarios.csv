@@ -1,0 +1,10 @@
+scenario,weight,year,unemployment_change_pp,hpi_growth
+base,0.6,1,0.2,0.03
+base,0.6,2,0.0,0.03
+base,0.6,3,0.0,0.03
+adverse,0.3,1,1.5,-0.05
+adverse,0.3,2,0.5,0.0
+adverse,0.3,3,-0.5,0.03
+severe,0.1,1,4.0,-0.15
+severe,0.1,2,1.0,-0.05
+severe,0.1,3,-1.0,0.02
