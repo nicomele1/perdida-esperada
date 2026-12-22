@@ -79,3 +79,14 @@ Las estadísticas del dataset estándar solo están en Clarity, que pide registr
 dataset no estándar, que es otra población. Se usa la tasa de morosidad grave de la cartera unifamiliar
 del Monthly Volume Summary (diciembre, de 2012 a 2024). Es un control del orden de magnitud y de la forma
 en el tiempo, no una igualdad. Leer los PDF necesita `pdftotext` (poppler-utils).
+
+## 2026-12-22 — Cortes de diciembre para explorar
+La exploración usa un corte por año (diciembre de 1999 a 2020) con la ventana de 12 meses siguiente,
+de modo que ninguna ventana entra al periodo reservado. Un crédito entra al corte si está activo, no
+está en incumplimiento (menos de 90 días de mora, sin REO) y ya empezó a pagar. La fase 3 define los
+cortes del modelo en el protocolo.
+
+## 2026-12-22 — Severidad ponderada por saldo
+Unas pocas ventas cortas tienen un saldo removido de centavos, y la razón pérdida/saldo de esos casos
+no tiene sentido. La severidad se resume como suma de pérdidas sobre suma de saldos liquidados, que es
+la medida estándar y no se distorsiona con saldos diminutos.
