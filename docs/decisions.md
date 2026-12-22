@@ -1,0 +1,60 @@
+# Registro de decisiones
+
+Cada entrada: fecha, decisión y motivo. Los valores numéricos viven en `config/assumptions.yaml`.
+
+## 2026-12-22 — Fuente: muestra del Single-Family Loan-Level Dataset de Freddie Mac, versión 48
+La base completa (unos 49,5 millones de créditos y 2.910 millones de filas mensuales, según las notas
+de la versión 48) no cabe en el equipo de desarrollo. La muestra oficial es un muestreo aleatorio simple
+de 50.000 créditos por año de originación, así que no hace falta estratificar. Consecuencia: todos los
+años pesan lo mismo en la muestra, no según su volumen real. Las cifras de cartera lo dicen o se
+ponderan. Se fija la versión 48 y se registra el SHA-256 de cada zip en `docs/datos.md`.
+
+## 2026-12-22 — Los datos no se redistribuyen
+Los Terms and Conditions del dataset (rev. 03-11-2025) permiten publicar resultados de investigación
+sin fines comerciales siempre que "no incluyan ni permitan derivar o recrear" parte de los datos, y
+prohíben redistribuir los datos o productos derivados a terceros sin licencia. Por eso:
+`data/raw/freddie/` va en `.gitignore`; en el repo y el tablero solo hay agregados con un mínimo de
+créditos por celda; no se publican predicciones por crédito ni modelos entrenados. Es una lectura
+propia de los términos, no asesoría legal.
+
+## 2026-12-22 — Solo créditos a 30 años
+Desde la versión 11 el dataset incluye todos los plazos de tasa fija. Se filtra a 360 meses para
+tener una población homogénea en amortización y comportamiento de prepago.
+
+## 2026-12-22 — Macro desde la fuente original, no desde FRED
+Los términos de FRED dan licencia solo para uso personal no comercial, prohíben almacenar o archivar
+su contenido y prohíben usarlo para entrenar modelos o sistemas de machine learning. El desempleo
+(BLS) y el índice de precios de vivienda (FHFA) son de dominio público en su fuente original, así que
+se descargan de ahí. Case-Shiller se descarta: S&P exige permiso previo. No se usa ALFRED (pide clave
+de API); en su lugar, cada dato macro entra con un rezago de publicación fijo, que se documenta en la
+fase 1. Los datos ya revisados pueden diferir de lo que se conocía en su fecha; es una limitación.
+
+## 2026-12-22 — Incumplimiento: 90 días de mora o evento de crédito
+Se usa 90 días (estado de mora 03 o mayor), adquisición REO o códigos de saldo cero 02, 03, 09 y 15.
+Motivo: presunción refutable de NIIF 9 (B5.5.37) y umbral de Basilea. Los códigos son los mismos para
+los que Freddie Mac calcula la pérdida realizada, lo que deja la LGD consistente con el evento.
+
+## 2026-12-22 — Mora por desastre o plan de alivio (COVID)
+En 2020–2021 muchos créditos llegaron a 90 días de mora en forbearance sin ser un incumplimiento en el
+sentido económico. En el modelo principal esa mora, cuando trae la marca de desastre o de plan de
+alivio, no dispara incumplimiento. Se reporta una sensibilidad que sí la cuenta.
+
+## 2026-12-22 — Prepago como riesgo competitivo; 16 y 96 como censura
+El prepago (código 01) impide observar un incumplimiento posterior. Ignorarlo (tratarlo como censura)
+sobreestima la PD de toda la vida. Se modela como riesgo competitivo. Los códigos 16 y 96 sacan el
+crédito de la muestra sin evento observado y se tratan como censura.
+
+## 2026-12-22 — LGD neta de seguro hipotecario
+La LGD se mide como la vería el banco tenedor: las recuperaciones del seguro hipotecario reducen la
+pérdida. La LGD se calcula sobre todos los incumplimientos (los que se curan tienen pérdida cero) y no
+solo sobre los liquidados, para no sesgarla hacia arriba.
+
+## 2026-12-22 — Fecha de corte de la cartera y periodo reservado
+Cartera al 30-06-2025: es el último corte con 12 meses completos de desempeño dentro del dataset.
+El periodo reservado son los cortes de 2022-01 a 2025-06 y se usa una sola vez, en la fase 5 y con
+permiso. Ninguna ventana de desempeño del entrenamiento puede pasar del 31-12-2021.
+
+## 2026-12-22 — Gradient boosting con `xgboost-cpu`
+El equipo no tiene AVX. `xgboost-cpu` 3.2.0 (sin CUDA, unos 6 MB) importó y entrenó en el equipo el
+22-12-2026; también LightGBM 4.7.0. Se usará `xgboost-cpu` para M1. DuckDB queda en `>=1.1,<2`
+porque las ruedas 2.x exigen AVX.
