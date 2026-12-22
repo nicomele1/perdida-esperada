@@ -6,10 +6,14 @@ PIP ?= .venv/bin/pip
 setup:
 	python3 -m venv .venv
 	$(PIP) install --upgrade pip
-	$(PIP) install -e ".[dev,data,notebook]"
+	$(PIP) install -e ".[dev,notebook]"
 
+# Ingest every sample zip in data/raw/freddie, download macro and benchmark data, then run the
+# quality checks. Use `make data DELETE_ZIPS=1` to remove each zip once its Parquet and SHA-256
+# are written (needs pdftotext from poppler-utils for the benchmark PDFs).
 data:
-	$(PY) -m perdida_esperada.ingest
+	$(PY) -m perdida_esperada.ingest $(if $(DELETE_ZIPS),--delete-zips,)
+	$(PY) -m perdida_esperada.quality
 
 lint:
 	$(PY) -m ruff check .

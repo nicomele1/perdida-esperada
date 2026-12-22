@@ -17,12 +17,13 @@ dependencies = [
     "duckdb>=1.1,<2",
     "pyyaml>=6.0",
     "matplotlib>=3.8",
+    # lets DuckDB read a member of a zip file as a stream, without unpacking it to disk
+    "fsspec>=2024.2",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "nbformat>=5.9"]
 notebook = ["nbclient>=0.10", "ipykernel>=6.29", "nbformat>=5.9"]
-data = ["requests>=2.31"]
 # Model dependencies are added in phase 3, after the import test on the target machine.
 
 [tool.setuptools.packages.find]
@@ -41,3 +42,6 @@ allowed-confusables = ["−", "–"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff.lint.isort]
+known-first-party = ["perdida_esperada", "conftest"]

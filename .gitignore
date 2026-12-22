@@ -16,6 +16,7 @@ data/raw/freddie/*
 !data/raw/freddie/.gitkeep
 data/raw/macro/*
 !data/raw/macro/.gitkeep
+data/raw/published/
 data/interim/*
 !data/interim/.gitkeep
 data/processed/*

@@ -39,6 +39,30 @@ data:
       decisión propia: solo créditos a 30 años, para una población homogénea. Desde la versión 11 el
       dataset trae todos los plazos de tasa fija con amortización completa (Release Notes)
 
+macro:
+  first_year:
+    value: 1998
+    unit: primer año descargado de las series macro
+    source: un año antes de la primera originación, para tener variaciones anuales desde 1999
+  lag_unemployment_months:
+    value: 1
+    unit: meses entre el mes de referencia y el fin del mes en que se publica
+    source: >-
+      BLS, Employment Situation: el dato del mes m sale a comienzos de m+1 (verificado: noviembre de
+      2026 publicado el 04-12-2026). Se considera conocido al cierre de m+1
+  lag_hpi_monthly_months:
+    value: 2
+    unit: meses de rezago de publicación
+    source: >-
+      FHFA HPI purchase-only mensual: septiembre de 2026 publicado el 24-11-2026 (verificado en una
+      sola publicación; supuesto para el resto de la historia)
+  lag_hpi_quarterly_months:
+    value: 3
+    unit: meses entre el último mes del trimestre y su disponibilidad
+    source: >-
+      FHFA HPI all-transactions trimestral: el tercer trimestre de 2026 salió el 24-11-2026, dos meses
+      después del cierre. Se usa un mes adicional por prudencia (decisión propia)
+
 definitions:
   default_days_past_due:
     value: 90
