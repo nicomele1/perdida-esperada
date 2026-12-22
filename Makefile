@@ -1,7 +1,7 @@
 PY ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 
-.PHONY: setup data test lint format train validate report notebook clean
+.PHONY: setup data explore test lint format train validate report notebook clean
 
 setup:
 	python3 -m venv .venv
@@ -14,6 +14,11 @@ setup:
 data:
 	$(PY) -m perdida_esperada.ingest $(if $(DELETE_ZIPS),--delete-zips,)
 	$(PY) -m perdida_esperada.quality
+
+# Exploration figures (phase 2): only data before the holdout period.
+explore:
+	$(PY) -c "from perdida_esperada.features import build_december_snapshots; build_december_snapshots()"
+	$(PY) -m perdida_esperada.explore
 
 lint:
 	$(PY) -m ruff check .
