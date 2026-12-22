@@ -80,3 +80,12 @@ def test_bootstrap_is_reproducible_and_paired() -> None:
     pd.testing.assert_frame_equal(a, b)
     diff = a[a.model == "m1 - m0"].iloc[0]
     assert diff.value > 0 and diff.ci_low <= diff.value <= diff.ci_high
+
+
+def test_psi_from_values_handles_missing_values() -> None:
+    from perdida_esperada.validation import psi_from_values
+
+    ref = pd.Series([1.0, 2.0, np.nan, 4.0] * 50)
+    assert psi_from_values(ref, ref.copy()) == pytest.approx(0.0, abs=1e-9)
+    cats = pd.Series(["a", "b", None] * 10)
+    assert psi_from_values(cats, cats.copy()) == pytest.approx(0.0, abs=1e-9)

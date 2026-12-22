@@ -60,10 +60,12 @@ def psi_from_values(reference: pd.Series, current: pd.Series, bins: int = 10) ->
     if pd.api.types.is_numeric_dtype(reference) and reference.nunique() > bins:
         edges = np.unique(np.nanquantile(reference, np.linspace(0, 1, bins + 1)))
         edges[0], edges[-1] = -np.inf, np.inf
-        ref = pd.cut(reference, edges).astype(str)
-        cur = pd.cut(current, edges).astype(str)
+        ref, cur = pd.cut(reference, edges), pd.cut(current, edges)
     else:
-        ref, cur = reference.astype(str), current.astype(str)
+        ref, cur = reference, current
+    # missing values are one more category (pandas 3 keeps NaN as NaN in astype(str))
+    ref = ref.astype(object).where(ref.notna(), "missing").astype(str)
+    cur = cur.astype(object).where(cur.notna(), "missing").astype(str)
     cats = sorted(set(ref) | set(cur))
     e = ref.value_counts().reindex(cats, fill_value=0).to_numpy()
     a = cur.value_counts().reindex(cats, fill_value=0).to_numpy()

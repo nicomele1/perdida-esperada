@@ -23,9 +23,11 @@ from perdida_esperada import scenarios
 from perdida_esperada.config import ROOT, load_assumptions, value
 from perdida_esperada.features import HOLDOUT_DATASET_PATH, MODEL_DATASET_PATH, read_parquet
 from perdida_esperada.pd_model import (
+    FEATURES,
     MODELS_DIR,
     TAB_DIR,
     add_sato,
+    bin_labels,
     fit_m0,
     predict_m0,
     predict_m1,
@@ -153,9 +155,12 @@ def holdout() -> dict[str, pd.DataFrame]:
             cal.append(r)
     disc, cal = pd.DataFrame(disc), pd.DataFrame(cal)
     dev = dev.assign(pd_m0=scenarios.m0_scores(dev))
+    # same bins as the phase 3 stability table (pd12_psi.csv): deciles for the PD, model bins
+    # for the features
     psi = pd.DataFrame(
-        [{"variable": v, "psi": psi_from_values(dev[v].astype(float), hold[v].astype(float))}
-         for v in ["pd_m0", "credit_score", "ltv", "dti", "sato", "age_months", "mtm_ltv"]]
+        [{"variable": "pd_m0", "psi": psi_from_values(dev["pd_m0"], hold["pd_m0"])}]
+        + [{"variable": v, "psi": psi_from_values(bin_labels(dev, v), bin_labels(hold, v))}
+           for v in FEATURES]
     )  # fmt: skip
     out = {"holdout_discriminacion": disc, "holdout_calibracion": cal, "holdout_psi": psi,
            "holdout_macro": macro}  # fmt: skip
